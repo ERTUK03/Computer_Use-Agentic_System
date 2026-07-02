@@ -11,8 +11,8 @@ logfire.configure()
 logfire.instrument_pydantic_ai()
 
 class Engine(EngineBase):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, callback=None):
+        super().__init__(callback)
         self.tip_num = int(os.getenv("TIP_NUM"))
         self.tip_threshold = float(os.getenv("TIP_THRESHOLD"))
         self.consolidate_threshold = float(os.getenv("CONSOLIDATE_THRESHOLD"))

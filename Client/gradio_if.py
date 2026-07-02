@@ -5,6 +5,12 @@ import json
 
 client = Client(logging=True)
 
+async def stream_events():
+    history = []
+    async for item in client.get_event_stream():
+        history.append(str(item))
+        yield "\n".join(history)
+
 with gr.Blocks() as demo:
     gr.Markdown("# WebSocket Client")
 
@@ -39,11 +45,23 @@ with gr.Blocks() as demo:
         close_btn = gr.Button("Close")
         close_status = gr.Textbox(label="close_status")
 
-
+    gr.Markdown("## Task")
+    
+    task = gr.Textbox(label="Task")
+    run_btn = gr.Button("Run Task")
+    events_box = gr.Textbox(label="Events", lines=10)
+    response = gr.Textbox(label="Response")
+    stats = gr.JSON(label="Stats")
+    history = gr.JSON(label="History")
+    
     connect_btn.click(
         fn=client.connect,
         inputs=[ws_url],
         outputs=connect_status,
+    ).then(
+        fn=stream_events,
+        inputs=[],
+        outputs=events_box,
     )
 
     identify_client_btn.click(
@@ -63,19 +81,12 @@ with gr.Blocks() as demo:
         inputs=[],
         outputs=close_status,
     )
-
-    gr.Markdown("## Task")
-
-    task = gr.Textbox(label="Task")
-    run_btn = gr.Button("Run Task")
-    response = gr.Textbox(label="Response")
-    stats = gr.JSON(label="Stats")
-    history = gr.JSON(label="History")
-
+    
     run_btn.click(
         fn=client.send_task,
         inputs=task,
         outputs=[response, stats, history],
     )
 
+demo.queue()
 demo.launch()

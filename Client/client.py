@@ -10,6 +10,7 @@ class Client:
         self.session = None
         self.ws = None
         self.responses = asyncio.Queue()
+        self.event_stream = asyncio.Queue()
         self.conn = None
 
     async def init_db(self):
@@ -63,15 +64,23 @@ class Client:
 
                 content = data.get("msg_content", {})
 
-                if isinstance(content, dict):  
-                    result = content.get("result")
-                    stats = content.get("stats")
-                    history = content.get("history")
-                    if self.logging:
-                        await self.save_run(stats, history)
-                    await self.responses.put((result, stats, history))
+                if data["msg_type"]=="EventStream":
+                    await self.event_stream.put(content)
                 else:
-                    await self.responses.put(content)
+                    if isinstance(content, dict):  
+                        result = content.get("result")
+                        stats = content.get("stats")
+                        history = content.get("history")
+                        if self.logging:
+                            await self.save_run(stats, history)
+                        await self.responses.put((result, stats, history))
+                    else:
+                        await self.responses.put(content)
+
+    async def get_event_stream(self):
+        while True:
+            item = await self.event_stream.get()
+            yield item
 
     async def identify_client(self, client_id):
         if self.ws:
@@ -93,7 +102,6 @@ class Client:
             return await self.responses.get()
         else:
             return "Not connected"
-    
 
     async def send_task(self, task):
         if self.ws:

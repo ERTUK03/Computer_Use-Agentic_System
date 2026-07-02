@@ -12,8 +12,8 @@ logfire.configure()
 logfire.instrument_pydantic_ai()
 
 class Engine(EngineBase):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, callback=None):
+        super().__init__(callback)
         self.trajectory_threshold = float(os.getenv("TRAJECTORY_THRESHOLD"))
         self.trajectory_num = int(os.getenv("TRAJECTORY_NUM"))
         

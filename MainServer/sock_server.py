@@ -82,12 +82,15 @@ class WSConnection:
         await self.ws.prepare(self.request)
         print('websocket connection opened')
         
-        self.engine = module.Engine()
+        self.engine = module.Engine(self.callback)
         
         connections.append(self)
 
         await self.receive_messages()
         return self.ws
+
+    async def callback(self, content):
+        await self.send_message("EventStream", content)
 
     async def identify_client(self, data):
         self.client_id=data["msg_content"]

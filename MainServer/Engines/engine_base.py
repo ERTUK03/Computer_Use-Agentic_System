@@ -2,11 +2,13 @@ from pydantic_ai import Agent, ModelRequestContext, RunContext
 from pydantic_ai.capabilities import Hooks, WrapModelRequestHandler
 from pydantic_ai.messages import ModelResponse
 from abc import ABC, abstractmethod
+import asyncio
 
 class EngineBase(ABC):
-    def __init__(self):
+    def __init__(self, callback):
         self.server=None
         self.client_id=None
+        self.callback=callback
         
         self.hooks = Hooks()
         self.wrap_log: list = []
@@ -15,6 +17,8 @@ class EngineBase(ABC):
         async def log_request(
             ctx: RunContext[None], *, request_context: ModelRequestContext, handler: WrapModelRequestHandler
         ) -> ModelResponse:
+            if self.callback:
+                asyncio.create_task(self.callback(f"Agent: {ctx.agent.name} called."))
             self.wrap_log.append({"event": request_context.messages[-1],
                                   "agent": ctx.agent.name})
             response = await handler(request_context)
