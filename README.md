@@ -22,18 +22,18 @@ The system is split into three independently-run components that talk to each ot
 
 ```
 ┌────────────┐   WebSocket    ┌───────────────────────────────┐
-│   Client   │ ─────────────► │           MainServer            │
-│ (Gradio UI)│ ◄───────────── │  ┌───────────┐  ┌────────────┐  │
-└────────────┘   events/      │  │  Image /  │  │ Evaluator  │  │
-                 results      │  │  State    │  │  Agent     │  │
-                               │  │  Engine   │  └────────────┘  │
-                               │  └─────┬─────┘        ▲          │
-                               │        │              │          │
-                               │  Planner / Grounder /  │          │
-                               │  Executor agents       │          │
-                               │        │        Weaviate (tips /  │
-                               └────────┼───────  trajectories) ───┘
-                                        │ MCP (streamable HTTP)
+│   Client   │ ─────────────► │           MainServer          │
+│ (Gradio UI)│ ◄───────────── │  ┌───────────┐  ┌────────────┐│
+└────────────┘   events/      │  │  Image /  │  │ Evaluator  ││
+                 results      │  │  State    │  │  Agent     ││
+                              │  │  Engine   │  └────────────┘  │
+                              │  └─────┬─────┘        ▲          │
+                              │        │              │          │
+                              │  Planner / Grounder / │          │
+                              │  Executor agents      │          │
+                              │        │        Weaviate (tips /  │
+                              └────────┼───────  trajectories) ───┘
+                                       │ MCP (streamable HTTP)
                                         ▼
                           ┌─────────────────────────────┐
                           │   Env: ImageServer /         │
@@ -154,8 +154,3 @@ Then, in the Gradio UI:
 2. **Identify Client** with a client ID (used for per-client memory tenancy).
 3. **Set Server** to the MCP environment server URL (e.g. `http://localhost:8000/mcp`).
 4. Enter a natural-language **Task** and click **Run Task** to watch live agent events and see the final result, stats, and execution history.
-
-## Notes
-
-- The project has no license or package manifest at the time of writing — dependencies must be installed manually based on the imports (`pydantic-ai`, `aiohttp`, `aiosqlite`, `weaviate-client`, `python-dotenv`, `mcp`, `pyautogui`, `pywinauto`, `dictdiffer`, `gradio`, `logfire`, `Pillow`, and, on Windows, `pywin32`).
-- `StateServer` relies on Windows UI Automation (`pywinauto`) and is Windows-specific; `ImageServer` is cross-platform (with OS-specific cursor rendering for screenshots).
