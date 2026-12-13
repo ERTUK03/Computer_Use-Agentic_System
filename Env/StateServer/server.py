@@ -12,6 +12,9 @@ import dictdiffer
 from .utils import launch_and_connect
 from .utils import extract_live_ui_tree
 import json
+import os
+from dotenv import dotenv_values, set_key
+import pyautogui
 
 load_dotenv()
 
@@ -43,6 +46,41 @@ def return_func(func):
             result["error"] = str(e)
         return result
     return inner
+
+@server.tool()
+@return_func
+async def get_all_secrets():
+    """Returns a list of all known secret names."""
+
+    env_dict = dotenv_values(".env")
+    return list(env_dict.keys())
+
+@server.tool()
+@return_func
+async def add_secret(secret_name: str, secret_value: str):
+    """Adds a secret to the .env file."""
+
+    set_key(".env", secret_name, secret_value)
+    os.environ[secret_name] = secret_value
+
+@server.tool()
+@return_func
+async def write_secret(secret: str):
+    """Writes a secret identified by its name."""
+
+    value = os.getenv(secret)
+
+    if value is None:
+        value = dotenv_values(".env").get(secret)
+
+    if value is None:
+        raise ValueError(f"Secret '{secret}' not found")
+
+    await asyncio.to_thread(
+        pyautogui.write,
+        value,
+        interval=0.1
+    )
 
 @server.tool()
 @return_func
