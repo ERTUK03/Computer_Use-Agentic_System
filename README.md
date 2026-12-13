@@ -127,26 +127,22 @@ Each component loads its own `.env` (or `config.env`, for `MainServer`). Based o
 
 ```bash
 # Vision-based control
-cd Env/ImageServer
-python server.py     # serves MCP over streamable-http
+python -m Env.ImageServer.server     # serves MCP over streamable-http
 
 # OR accessibility/state-based control (Windows only)
-cd Env/StateServer
-python server.py
+python -m Env.StateServer.server
 ```
 
 ### 5. Run the MainServer
 
 ```bash
-cd MainServer
-python -m sock_server
+python -m MainServer.sock_server
 ```
 
 ### 6. Run the client
 
 ```bash
-cd Client
-python -m gradio_if
+python -m Client.gradio_if
 ```
 
 Then, in the Gradio UI:
